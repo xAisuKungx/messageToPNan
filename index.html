@@ -57,7 +57,6 @@
     object-fit: contain;
     margin-top: 1vw;
     border-radius: 2vw;
-    /* ปิดการเฟดเพื่อให้ภาพเปลี่ยนทันที */
     transition: none;
   }
 
@@ -140,6 +139,14 @@
     const prevBtn = document.getElementById("prevBtn");
     let typingInterval;
 
+    // 🔹 โหลดภาพทั้งหมดล่วงหน้าเพื่อป้องกันดีเลย์
+    const preloadedGifs = [];
+    gifs.forEach(src => {
+      const img = new Image();
+      img.src = src;
+      preloadedGifs.push(img);
+    });
+
     function typeMessage(text) {
       clearInterval(typingInterval);
       messageEl.textContent = "";
@@ -152,15 +159,13 @@
     }
 
     function updateButtons() {
-      // หน้าแรกซ่อน prev, หน้าสุดท้ายซ่อน next
       prevBtn.style.display = current === 0 ? "none" : "inline-block";
       nextBtn.style.display = current === messages.length - 1 ? "none" : "inline-block";
     }
 
-    // 🔹 เปลี่ยนภาพทันที ไม่ดีเลย์ ไม่เฟด
+    // 🔹 เปลี่ยนภาพทันที ไม่ดีเลย์
     function updateGif() {
-      messageGif.style.opacity = 1;
-      messageGif.src = gifs[current];
+      messageGif.src = preloadedGifs[current].src;
     }
 
     nextBtn.addEventListener("click", () => {
@@ -181,11 +186,10 @@
       }
     });
 
-    // เริ่มต้น
+    // 🔹 เริ่มต้น
     typeMessage(messages[current]);
     updateGif();
     updateButtons();
   </script>
 </body>
 </html>
-
